@@ -1,15 +1,18 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import {
   Briefcase,
   Bookmark,
   Clock,
   DollarSign,
   Eye,
+  Loader2,
   MapPin,
   Send,
 } from "lucide-react";
+import { toast } from "react-toastify";
+import { autoApplyToJob } from "@/lib/api-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,6 +32,24 @@ export function JobListingsCards({
   onToggleSave,
 }: JobListingsCardsProps) {
   const displayData = data || [];
+  const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
+
+  const handleApply = async (jobId: string) => {
+    if (applyingJobId) return;
+    setApplyingJobId(jobId);
+    try {
+      await autoApplyToJob(jobId);
+      toast.success(
+        "Application queued. AI is tailoring your resume and cover letter.",
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to queue application",
+      );
+    } finally {
+      setApplyingJobId(null);
+    }
+  };
 
   if (displayData.length === 0) {
     return (
@@ -50,8 +71,10 @@ export function JobListingsCards({
             key={job.id}
             job={job}
             isSaved={isSaved}
+            isApplying={applyingJobId === job.id}
             onViewDetails={onViewDetails}
             onToggleSave={onToggleSave}
+            onApply={(id) => void handleApply(id)}
           />
         );
       })}
@@ -62,13 +85,17 @@ export function JobListingsCards({
 const JobCardItem = memo(function JobCardItem({
   job,
   isSaved,
+  isApplying,
   onViewDetails,
   onToggleSave,
+  onApply,
 }: {
   job: JobListing;
   isSaved: boolean;
+  isApplying: boolean;
   onViewDetails: (id: string) => void;
   onToggleSave: (id: string) => void;
+  onApply: (id: string) => void;
 }) {
   return (
     <Card className="bg-card border-border">
@@ -153,10 +180,16 @@ const JobCardItem = memo(function JobCardItem({
           </Button>
           <Button
             size="sm"
+            onClick={() => onApply(job.id)}
+            disabled={isApplying}
             className="bg-cyan-500 hover:bg-cyan-600 text-white border-0"
           >
-            <Send className="h-3.5 w-3.5 mr-1" />
-            Apply
+            {isApplying ? (
+              <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+            ) : (
+              <Send className="h-3.5 w-3.5 mr-1" />
+            )}
+            {isApplying ? "Applying..." : "Apply"}
           </Button>
         </div>
       </CardContent>

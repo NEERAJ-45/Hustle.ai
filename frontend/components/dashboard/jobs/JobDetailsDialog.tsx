@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Loader2,
   Link2,
@@ -7,6 +8,7 @@ import {
   Mail,
   MessageCircle,
   Share2,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { autoApplyToJob } from "@/lib/api-client";
 import type { JobDetailsModalState } from "@/components/dashboard/jobs/types";
 
 interface JobDetailsDialogProps {
@@ -28,6 +31,7 @@ export function JobDetailsDialog({
   state,
   onOpenChange,
 }: JobDetailsDialogProps) {
+  const [isApplying, setIsApplying] = useState(false);
   const getShareData = () => {
     if (!state.details) return null;
 
@@ -113,6 +117,23 @@ export function JobDetailsDialog({
     await handleCopyShareLink();
   };
 
+  const handleAutoApply = async () => {
+    if (!state.jobId || isApplying) return;
+    setIsApplying(true);
+    try {
+      await autoApplyToJob(state.jobId);
+      toast.success(
+        "Application queued. AI is tailoring your resume and cover letter.",
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to queue application",
+      );
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
   return (
     <Dialog open={state.isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-6xl w-[96vw] min-w-[50vw] min-h-[50vh] max-h-[95vh] overflow-y-auto bg-card border-border text-foreground">
@@ -161,6 +182,19 @@ export function JobDetailsDialog({
               <p className="text-muted-foreground mt-1">
                 {state.details.subtitle}
               </p>
+              <Button
+                type="button"
+                onClick={() => void handleAutoApply()}
+                disabled={isApplying}
+                className="mt-4 gap-2 bg-blue-600 text-white hover:bg-blue-700"
+              >
+                {isApplying ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                {isApplying ? "Queuing application..." : "Apply with AI"}
+              </Button>
             </div>
 
             <div className="space-y-4 text-sm leading-6">

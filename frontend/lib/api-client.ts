@@ -1,7 +1,7 @@
 import { getSession } from "next-auth/react";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+  process.env.NEXT_PUBLIC_BACKEND_URL || "/backend-proxy";
 
 export interface DashboardData {
   stats: {
@@ -556,4 +556,43 @@ export async function fetchResumes(): Promise<ResumeListItem[]> {
 
 export function invalidateResumesCache() {
   _resumesCache = null;
+}
+
+export interface AutoApplyResult {
+  jobId: string;
+  enqueuedAt: string;
+}
+
+export async function autoApplyToJob(
+  jobId: string,
+): Promise<AutoApplyResult> {
+  const session = await getSession();
+  const user = session?.user as
+    | { token?: string; id?: string }
+    | undefined;
+
+  if (!user?.token || !user?.id) {
+    throw new Error("Session expired. Please sign in again.");
+  }
+
+  const response = await fetch(`${BASE_URL}/api/v1/jobs/auto-apply`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${user.token}`,
+    },
+    body: JSON.stringify({
+      candidateId: user.id,
+      jobId,
+      resumeUrl: "auto-generated",
+    }),
+  });
+
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.success) {
+    throw new Error(result?.message || "Failed to queue application");
+  }
+
+  invalidateDashboardCache();
+  return result.data as AutoApplyResult;
 }

@@ -14,6 +14,14 @@ const nextConfig = {
       "date-fns",
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/backend-proxy/:path*",
+        destination: `${process.env.BACKEND_INTERNAL_URL || "http://localhost:5000"}/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -6,7 +6,8 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "eslint .",
-    "start": "next start"
+    "start": "next start",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "latest",
@@ -70,6 +71,7 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@prisma/client": "^4.16.2",
     "@tailwindcss/postcss": "^4.1.9",
     "@types/leaflet": "^1.9.21",
