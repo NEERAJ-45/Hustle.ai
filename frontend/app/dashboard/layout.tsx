@@ -87,7 +87,7 @@ export default function DashboardLayout({
     try {
       const result = await signOut({
         redirect: false,
-        callbackUrl: "/login?loggedOut=1",
+        callbackUrl: "/signin?loggedOut=1",
       });
 
       if (result?.url) {
@@ -154,6 +154,7 @@ export default function DashboardLayout({
               <Button
                 variant="ghost"
                 size="icon"
+                onClick={() => toast.info("No new notifications")}
                 className="relative text-muted-foreground hover:text-foreground hover:bg-accent"
               >
                 <Bell className="w-5 h-5" />

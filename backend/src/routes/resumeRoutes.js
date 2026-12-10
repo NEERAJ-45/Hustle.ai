@@ -43,6 +43,15 @@ router.put(
   resumeController.updateResume
 );
 
+// Download resume file (owner only)
+router.get(
+  "/:id/download",
+  requireAuth,
+  validateParam(idParamSchema),
+  requireOwner("resume"),
+  resumeController.downloadResume
+);
+
 // Delete resume (owner only)
 router.delete(
   "/:id",

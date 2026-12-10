@@ -80,6 +80,12 @@ export interface CurrentUser {
   preferences?: {
     jobTypes?: string[];
     workArrangements?: string[];
+    desiredLocations?: Array<{
+      city?: string;
+      state?: string;
+      country?: string;
+      radius?: number;
+    }>;
     salaryRange?: {
       min?: number;
       max?: number;
@@ -244,6 +250,13 @@ export interface ResumeListItem {
   createdAt?: string;
   updatedAt?: string;
   isDefault?: boolean;
+  fileInfo?: {
+    filename?: string;
+    originalName?: string;
+    filePath?: string;
+    fileSize?: number;
+    mimeType?: string;
+  };
   extractedData?: {
     keywords?: string[];
   };
@@ -595,4 +608,104 @@ export async function autoApplyToJob(
 
   invalidateDashboardCache();
   return result.data as AutoApplyResult;
+}
+
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const response = await authenticatedFetch("/api/v1/users/me/password", {
+    method: "PUT",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.success) {
+    throw new Error(result?.message || "Failed to update password");
+  }
+}
+
+export async function uploadResume(
+  title: string,
+  file: File,
+): Promise<ResumeListItem> {
+  const token = await getAuthToken();
+  if (!token) {
+    throw new Error("Session expired. Please sign in again.");
+  }
+
+  const form = new FormData();
+  form.append("title", title);
+  form.append("resume", file);
+
+  const response = await fetch(`${BASE_URL}/api/v1/resumes`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.success) {
+    throw new Error(result?.message || "Failed to upload resume");
+  }
+
+  invalidateResumesCache();
+  return result.data as ResumeListItem;
+}
+
+export async function deleteResumeById(id: string): Promise<void> {
+  const response = await authenticatedFetch(`/api/v1/resumes/${id}`, {
+    method: "DELETE",
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.success) {
+    throw new Error(result?.message || "Failed to delete resume");
+  }
+  invalidateResumesCache();
+}
+
+export async function downloadResumeFile(
+  id: string,
+  filename?: string,
+): Promise<void> {
+  const token = await getAuthToken();
+  if (!token) {
+    throw new Error("Session expired. Please sign in again.");
+  }
+
+  const response = await fetch(`${BASE_URL}/api/v1/resumes/${id}/download`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw new Error("Failed to download resume file");
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename || "resume.pdf";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+
+export async function openResumeFile(id: string): Promise<void> {
+  const token = await getAuthToken();
+  if (!token) {
+    throw new Error("Session expired. Please sign in again.");
+  }
+
+  const response = await fetch(`${BASE_URL}/api/v1/resumes/${id}/download`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw new Error("Failed to open resume file");
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

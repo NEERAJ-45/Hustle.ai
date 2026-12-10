@@ -58,6 +58,33 @@ exports.tailorResume = async (req, res, next) => {
   }
 };
 
+exports.downloadResume = async (req, res, next) => {
+  try {
+    const fs = require("fs");
+    const Resume = require("../models/resume.model");
+    const resume = await Resume.findOne({
+      _id: req.params.id,
+      userId: req.user.userId,
+    });
+    if (!resume || !resume.fileInfo?.filePath) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Resume file not found" });
+    }
+    if (!fs.existsSync(resume.fileInfo.filePath)) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Resume file missing on disk" });
+    }
+    return res.download(
+      resume.fileInfo.filePath,
+      resume.fileInfo.originalName || resume.fileInfo.filename,
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.deleteResume = async (req, res, next) => {
   try {
     await resumeService.deleteResume(

@@ -13,12 +13,30 @@ let jobId = "";
 test.describe.configure({ mode: "serial" });
 
 async function login(page: import("@playwright/test").Page) {
-  await page.goto("/login");
-  await page.locator('input[type="email"]').fill(DEMO.email);
-  await page.locator('input[type="password"]').fill(DEMO.password);
-  await page.getByRole("button", { name: /Sign in/i }).click();
-  await expect(page).toHaveURL(/\/dashboard/, { timeout: 120_000 });
-  await expect(page.getByText("Profile Completion")).toBeVisible();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await page.goto("/login");
+      await page.waitForFunction(() => {
+        const input = document.querySelector('input[type="email"]');
+        return (
+          !!input &&
+          Object.keys(input).some((key) => key.startsWith("__reactProps$"))
+        );
+      });
+      const email = page.locator('input[type="email"]');
+      const password = page.locator('input[type="password"]');
+      await email.fill(DEMO.email);
+      await password.fill(DEMO.password);
+      await expect(email).toHaveValue(DEMO.email);
+      await expect(password).toHaveValue(DEMO.password);
+      await page.getByRole("button", { name: /Sign in/i }).click();
+      await expect(page).toHaveURL(/\/dashboard/, { timeout: 60_000 });
+      await expect(page.getByText("Profile Completion")).toBeVisible();
+      return;
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
+  }
 }
 
 test("services are healthy", async ({ request }) => {
@@ -113,6 +131,47 @@ test("auto-apply job is enqueued in Redis", async ({ request }) => {
   const body = await res.json();
   expect(body.success).toBe(true);
   expect(body.data.jobId).toBeTruthy();
+});
+
+test("Apply button in UI queues the auto-apply pipeline", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(180_000);
+  await login(page);
+  await page.goto("/dashboard/jobs");
+
+  const jobTitle = "Backend Node Engineer";
+  const card = page
+    .getByRole("heading", { name: jobTitle, exact: true })
+    .locator("xpath=ancestor::*[@data-slot='card'][1]");
+  await expect(card).toBeVisible({ timeout: 60_000 });
+  await card.getByRole("button", { name: /^Apply$/ }).click();
+
+  await expect(page.getByText(/Application queued/i)).toBeVisible({
+    timeout: 15_000,
+  });
+
+  const apiLogin = await request.post(`${BACKEND}/api/v1/auth/login`, {
+    data: DEMO,
+  });
+  const uiToken = (await apiLogin.json()).data.token;
+
+  await expect
+    .poll(
+      async () => {
+        const res = await request.get(`${BACKEND}/api/v1/dashboard`, {
+          headers: { Authorization: `Bearer ${uiToken}` },
+        });
+        if (!res.ok()) return false;
+        const apps = (await res.json()).data?.applicationsList || [];
+        return apps.some((app: { job?: string }) =>
+          app.job?.startsWith(jobTitle),
+        );
+      },
+      { timeout: 120_000, intervals: [1000, 2000, 5000] },
+    )
+    .toBe(true);
 });
 
 test("AI matching pipeline returns ranked jobs", async ({ request }) => {

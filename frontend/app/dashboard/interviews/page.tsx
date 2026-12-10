@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +16,15 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const upcomingInterviews = [
   {
@@ -76,7 +87,66 @@ const pastInterviews = [
   },
 ];
 
+interface InterviewItem {
+  id: number;
+  job: string;
+  company: string;
+  date: string;
+  time: string;
+  type: string;
+  format: string;
+  link?: string;
+  location?: string;
+  duration: string;
+  interviewer: string;
+  status: string;
+}
+
 export default function InterviewsPage() {
+  const [interviews, setInterviews] =
+    useState<InterviewItem[]>(upcomingInterviews);
+  const [selectedInterview, setSelectedInterview] =
+    useState<InterviewItem | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [form, setForm] = useState({
+    job: "",
+    company: "",
+    date: "",
+    time: "",
+    link: "",
+  });
+
+  const handleAddInterview = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!form.job.trim() || !form.company.trim() || !form.date) {
+      toast.error("Job title, company and date are required.");
+      return;
+    }
+    setInterviews((current) => [
+      {
+        id: Date.now(),
+        job: form.job.trim(),
+        company: form.company.trim(),
+        date: new Date(form.date).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+        time: form.time.trim() || "TBD",
+        type: "Interview",
+        format: form.link.trim() ? "Video Call" : "On-site",
+        link: form.link.trim() || undefined,
+        duration: "TBD",
+        interviewer: "TBD",
+        status: "pending",
+      },
+      ...current,
+    ]);
+    toast.success("Interview added to your schedule.");
+    setForm({ job: "", company: "", date: "", time: "", link: "" });
+    setIsAddOpen(false);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden">
@@ -97,7 +167,10 @@ export default function InterviewsPage() {
             <p className="text-muted-foreground">
               Manage and track all your interviews in one place
             </p>
-            <Button className="bg-cyan-500 hover:bg-cyan-600 text-white border-0">
+            <Button
+              onClick={() => setIsAddOpen(true)}
+              className="bg-cyan-500 hover:bg-cyan-600 text-white border-0"
+            >
               <Plus className="w-4 h-4 mr-2" />
               Add Interview
             </Button>
@@ -172,7 +245,7 @@ export default function InterviewsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {upcomingInterviews.map((interview) => (
+                {interviews.map((interview) => (
                   <div
                     key={interview.id}
                     className="border-l-4 border-cyan-500 bg-cyan-500/5 rounded-lg p-4"
@@ -243,6 +316,13 @@ export default function InterviewsPage() {
                           {interview.link && (
                             <Button
                               size="sm"
+                              onClick={() =>
+                                window.open(
+                                  interview.link,
+                                  "_blank",
+                                  "noopener,noreferrer",
+                                )
+                              }
                               className="bg-cyan-500 hover:bg-cyan-600 text-white border-0"
                             >
                               <ExternalLink className="w-4 h-4 mr-2" />
@@ -252,16 +332,10 @@ export default function InterviewsPage() {
                           <Button
                             size="sm"
                             variant="outline"
+                            onClick={() => setSelectedInterview(interview)}
                             className="border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                           >
                             View Details
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                          >
-                            Reschedule
                           </Button>
                         </div>
                       </div>
@@ -344,41 +418,118 @@ export default function InterviewsPage() {
               </CardContent>
             </Card>
 
-            {/* Resources */}
-            <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle className="text-foreground">Resources</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                  Common Questions
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                  Company Research
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                  Technical Prep
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                >
-                  Follow-up Templates
-                </Button>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
+
+      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <DialogContent className="bg-card border-border text-foreground">
+          <DialogHeader>
+            <DialogTitle>Add Interview</DialogTitle>
+            <DialogDescription>
+              Schedule a new interview and keep your pipeline up to date.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAddInterview} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="interviewJob">Job Title</Label>
+              <Input
+                id="interviewJob"
+                value={form.job}
+                onChange={(e) => setForm({ ...form, job: e.target.value })}
+                className="bg-muted border-border text-foreground"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="interviewCompany">Company</Label>
+              <Input
+                id="interviewCompany"
+                value={form.company}
+                onChange={(e) => setForm({ ...form, company: e.target.value })}
+                className="bg-muted border-border text-foreground"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="interviewDate">Date</Label>
+                <Input
+                  id="interviewDate"
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                  className="bg-muted border-border text-foreground"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="interviewTime">Time</Label>
+                <Input
+                  id="interviewTime"
+                  placeholder="10:00 AM"
+                  value={form.time}
+                  onChange={(e) => setForm({ ...form, time: e.target.value })}
+                  className="bg-muted border-border text-foreground"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="interviewLink">Meeting Link (optional)</Label>
+              <Input
+                id="interviewLink"
+                placeholder="https://meet.google.com/..."
+                value={form.link}
+                onChange={(e) => setForm({ ...form, link: e.target.value })}
+                className="bg-muted border-border text-foreground"
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full bg-cyan-500 hover:bg-cyan-600 text-white border-0"
+            >
+              Add Interview
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!selectedInterview}
+        onOpenChange={(open) => {
+          if (!open) setSelectedInterview(null);
+        }}
+      >
+        <DialogContent className="bg-card border-border text-foreground">
+          <DialogHeader>
+            <DialogTitle>{selectedInterview?.job}</DialogTitle>
+            <DialogDescription>
+              {selectedInterview?.company}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            {[
+              ["Date", selectedInterview?.date],
+              ["Time", selectedInterview?.time],
+              ["Type", selectedInterview?.type],
+              ["Format", selectedInterview?.format],
+              ["Duration", selectedInterview?.duration],
+              ["Interviewer", selectedInterview?.interviewer],
+              ["Status", selectedInterview?.status],
+            ].map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between">
+                <span className="text-muted-foreground">{label}</span>
+                <span className="text-foreground capitalize">{value}</span>
+              </div>
+            ))}
+            {selectedInterview?.location && (
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Location</span>
+                <span className="text-foreground">
+                  {selectedInterview.location}
+                </span>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

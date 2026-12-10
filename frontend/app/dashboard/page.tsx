@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, lazy, Suspense } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import JobMatchesList from "@/components/dashboard/JobMatchesList";
 import ApplicationsList from "@/components/dashboard/ApplicationsList";
@@ -334,8 +335,11 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 ))}
-                <Button className="w-full bg-cyan-500 hover:bg-cyan-600 text-white border-0">
-                  View Full Report
+                <Button
+                  asChild
+                  className="w-full bg-cyan-500 hover:bg-cyan-600 text-white border-0"
+                >
+                  <Link href="/dashboard/applications">View Full Report</Link>
                 </Button>
               </CardContent>
             </Card>

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { lazy, Suspense } from "react";
-import { Bell, FileText, Search, TrendingUp } from "lucide-react";
+import { Search, TrendingUp } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,25 +78,14 @@ export function JobsSidebar({
         </CardHeader>
         <CardContent className="space-y-2">
           <Button
+            asChild
             variant="outline"
             className="w-full justify-start border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
-            <Search className="h-4 w-4 mr-2" />
-            Browse All Jobs
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full justify-start border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          >
-            <Bell className="h-4 w-4 mr-2" />
-            Set Alerts
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full justify-start border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          >
-            <FileText className="h-4 w-4 mr-2" />
-            Export Saved Jobs
+            <Link href="/dashboard/jobs">
+              <Search className="h-4 w-4 mr-2" />
+              Browse All Jobs
+            </Link>
           </Button>
         </CardContent>
       </Card>

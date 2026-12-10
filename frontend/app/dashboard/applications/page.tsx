@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, lazy, Suspense } from "react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
+import Link from "next/link";
 
 import { useDashboardApplications } from "@/context/dashboard-applications-context";
 
@@ -11,6 +12,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 import {
   Calendar,
@@ -20,7 +28,6 @@ import {
   TrendingUp,
   FileText,
   Send,
-  Eye,
   BarChart3,
   MessageSquare,
 } from "lucide-react";
@@ -46,6 +53,30 @@ export default function ApplicationsPage() {
   }, [loadDashboard]);
 
   const applications = dashboardData?.applicationsList || [];
+  const [selectedApp, setSelectedApp] = useState<
+    (typeof applications)[number] | null
+  >(null);
+
+  const handleExport = () => {
+    const rows = [
+      ["Job", "Status", "Stage", "Date"],
+      ...applications.map((app) => [app.job, app.status, app.stage, app.date]),
+    ];
+    const csv = rows
+      .map((row) =>
+        row
+          .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+          .join(","),
+      )
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `applications-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
 
   const stats = useMemo(() => {
     const total = dashboardData?.applications.total || 0;
@@ -403,18 +434,22 @@ export default function ApplicationsPage() {
                               <Button
                                 size="sm"
                                 variant="outline"
+                                onClick={() => setSelectedApp(app)}
                                 className="flex-1 bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                               >
                                 <FileText className="w-4 h-4 mr-2" /> View
                                 Details
                               </Button>
                               <Button
+                                asChild
                                 size="sm"
                                 variant="outline"
                                 className="flex-1 bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                               >
-                                <MessageSquare className="w-4 h-4 mr-2" />{" "}
-                                Contact
+                                <Link href="/dashboard/jobs">
+                                  <MessageSquare className="w-4 h-4 mr-2" />
+                                  Find Similar
+                                </Link>
                               </Button>
                             </div>
                           </div>
@@ -447,19 +482,18 @@ export default function ApplicationsPage() {
                   </CardHeader>
                   <CardContent className="space-y-2">
                     <Button
+                      asChild
                       variant="outline"
                       className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                     >
-                      <Eye className="w-4 h-4 mr-2" /> View All Applications
+                      <Link href="/dashboard/interviews">
+                        <Calendar className="w-4 h-4 mr-2" />
+                        Schedule Interview
+                      </Link>
                     </Button>
                     <Button
                       variant="outline"
-                      className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                    >
-                      <Calendar className="w-4 h-4 mr-2" /> Schedule Interview
-                    </Button>
-                    <Button
-                      variant="outline"
+                      onClick={handleExport}
                       className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                     >
                       <FileText className="w-4 h-4 mr-2" /> Export Report
@@ -471,6 +505,52 @@ export default function ApplicationsPage() {
           </>
         )}
       </div>
+
+      <Dialog
+        open={!!selectedApp}
+        onOpenChange={(open) => {
+          if (!open) setSelectedApp(null);
+        }}
+      >
+        <DialogContent className="bg-card border-border text-foreground">
+          <DialogHeader>
+            <DialogTitle>{selectedApp?.job}</DialogTitle>
+            <DialogDescription>
+              Application details from your tracked pipeline.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Status</span>
+              <Badge
+                className={
+                  selectedApp && getStatusColor(selectedApp.status) === "green"
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    : selectedApp &&
+                        getStatusColor(selectedApp.status) === "blue"
+                      ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
+                      : selectedApp &&
+                          getStatusColor(selectedApp.status) === "amber"
+                        ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                        : "bg-red-500/10 text-red-400 border-red-500/20"
+                }
+              >
+                {selectedApp?.status}
+              </Badge>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Current stage</span>
+              <span className="text-foreground">{selectedApp?.stage}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Applied on</span>
+              <span className="text-foreground">
+                {selectedApp ? new Date(selectedApp.date).toLocaleDateString() : ""}
+              </span>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

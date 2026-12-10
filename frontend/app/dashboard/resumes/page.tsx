@@ -16,16 +16,23 @@ import {
   FileText,
   Plus,
   Download,
-  Edit,
   Trash2,
   Sparkles,
   Eye,
-  Copy,
   BarChart3,
   CheckCircle,
+  Loader2,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { AnimatedNumber } from "@/components/ui/animated-number";
-import { fetchResumes, type ResumeListItem } from "@/lib/api-client";
+import {
+  fetchResumes,
+  uploadResume,
+  deleteResumeById,
+  downloadResumeFile,
+  openResumeFile,
+  type ResumeListItem,
+} from "@/lib/api-client";
 
 const LazyResumesChart = lazy(() => import("./ResumesChart"));
 
@@ -51,7 +58,10 @@ export default function ResumesPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const loadingRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadResumes = useCallback(async () => {
     if (loadingRef.current) return;
@@ -73,6 +83,57 @@ export default function ResumesPage() {
   useEffect(() => {
     void loadResumes();
   }, [loadResumes]);
+
+  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const name = file.name.replace(/\.[^.]+$/, "");
+      await uploadResume(name, file);
+      toast.success("Resume uploaded. AI analysis is ready.");
+      await loadResumes();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload resume");
+    } finally {
+      setIsUploading(false);
+      event.target.value = "";
+    }
+  };
+
+  const handlePreview = async (resume: ResumeListItem) => {
+    try {
+      await openResumeFile(resume._id);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to open resume");
+    }
+  };
+
+  const handleDownload = async (resume: ResumeListItem) => {
+    try {
+      await downloadResumeFile(resume._id, resume.fileInfo?.originalName);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to download resume",
+      );
+    }
+  };
+
+  const handleDelete = async (resume: ResumeListItem) => {
+    if (!window.confirm(`Delete "${resume.title}"? This cannot be undone.`)) {
+      return;
+    }
+    setDeletingId(resume._id);
+    try {
+      await deleteResumeById(resume._id);
+      toast.success("Resume deleted");
+      await loadResumes();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete resume");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const selectedResume = useMemo(
     () =>
@@ -143,9 +204,24 @@ export default function ResumesPage() {
             <p className="text-muted-foreground">
               Create, optimize, and track your resumes with AI assistance
             </p>
-            <Button className="bg-cyan-500 hover:bg-cyan-600 text-white border-0">
-              <Plus className="w-4 h-4 mr-2" />
-              Create New Resume
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.doc,.docx"
+              className="hidden"
+              onChange={handleUpload}
+            />
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="bg-cyan-500 hover:bg-cyan-600 text-white border-0"
+            >
+              {isUploading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4 mr-2" />
+              )}
+              {isUploading ? "Uploading..." : "Create New Resume"}
             </Button>
           </div>
         </div>
@@ -385,6 +461,7 @@ export default function ResumesPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
+                                  onClick={() => void handlePreview(resume)}
                                   className="border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                                 >
                                   <Eye className="w-4 h-4 mr-2" />
@@ -393,14 +470,7 @@ export default function ResumesPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                                >
-                                  <Edit className="w-4 h-4 mr-2" />
-                                  Edit
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
+                                  onClick={() => void handleDownload(resume)}
                                   className="border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                                 >
                                   <Download className="w-4 h-4 mr-2" />
@@ -408,18 +478,16 @@ export default function ResumesPage() {
                                 </Button>
                                 <Button
                                   size="sm"
-                                  variant="outline"
-                                  className="border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                                >
-                                  <Copy className="w-4 h-4 mr-2" />
-                                  Duplicate
-                                </Button>
-                                <Button
-                                  size="sm"
                                   variant="ghost"
+                                  onClick={() => void handleDelete(resume)}
+                                  disabled={deletingId === resume._id}
                                   className="hover:bg-accent"
                                 >
-                                  <Trash2 className="w-4 h-4 text-red-400" />
+                                  {deletingId === resume._id ? (
+                                    <Loader2 className="w-4 h-4 text-red-400 animate-spin" />
+                                  ) : (
+                                    <Trash2 className="w-4 h-4 text-red-400" />
+                                  )}
                                 </Button>
                               </div>
                             </div>
@@ -463,35 +531,9 @@ export default function ResumesPage() {
                         <p className="text-sm text-foreground">{suggestion}</p>
                       </div>
                     ))}
-                    <Button className="w-full bg-cyan-500 hover:bg-cyan-600 text-white border-0 mt-4">
-                      Apply All
-                    </Button>
                   </CardContent>
                 </Card>
 
-                {/* Resume Templates */}
-                <Card className="bg-card border-border">
-                  <CardHeader>
-                    <CardTitle className="text-foreground">Templates</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    {[
-                      "Modern Tech",
-                      "Executive",
-                      "Creative",
-                      "ATS-Optimized",
-                    ].map((template) => (
-                      <Button
-                        key={template}
-                        variant="outline"
-                        className="w-full justify-start bg-transparent border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                      >
-                        <FileText className="w-4 h-4 mr-2" />
-                        {template}
-                      </Button>
-                    ))}
-                  </CardContent>
-                </Card>
               </div>
             </div>
           </>
