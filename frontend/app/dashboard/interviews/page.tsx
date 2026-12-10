@@ -80,8 +80,6 @@ export default function InterviewsPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-r from-cyan-500/10 via-blue-500/10 to-violet-500/10" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.15),transparent_50%)]" />
         <div className="absolute inset-0 dark:bg-grid-white/[0.02] bg-grid-black/[0.03]" />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
           <div className="space-y-4">
@@ -92,7 +90,7 @@ export default function InterviewsPage() {
               </span>
             </div>
             <h1 className="text-4xl font-extrabold mb-2 tracking-tight">
-              <span className="bg-linear-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
+              <span className="text-foreground">
                 Interviews
               </span>
             </h1>
@@ -322,7 +320,7 @@ export default function InterviewsPage() {
           {/* Prep Resources Sidebar */}
           <div className="space-y-6">
             {/* Interview Prep */}
-            <Card className="bg-linear-to-br from-cyan-500/20 via-blue-500/20 to-violet-500/20 border-border backdrop-blur-sm">
+            <Card className="bg-muted/40 border-border">
               <CardHeader>
                 <CardTitle className="text-foreground">
                   Interview Prep

@@ -127,7 +127,6 @@ export default function ResumesPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden">
-        {/* Removed gradient and grid backgrounds */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/5 px-4 py-1.5">
@@ -137,7 +136,7 @@ export default function ResumesPage() {
               </span>
             </div>
             <h1 className="text-4xl font-extrabold mb-2 tracking-tight">
-              <span className="bg-clip-text text-transparent">
+              <span className="text-foreground">
                 Resume Manager
               </span>
             </h1>
@@ -281,7 +280,7 @@ export default function ResumesPage() {
                       <CardContent className="p-6">
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex items-start gap-4 flex-1">
-                            <div className="w-12 h-12 rounded-lg bg-linear-to-br from-cyan-500 to-blue-600 flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-lg bg-cyan-600 flex items-center justify-center shrink-0">
                               <FileText className="w-6 h-6 text-white" />
                             </div>
                             <div className="flex-1">
@@ -443,7 +442,7 @@ export default function ResumesPage() {
                 </Suspense>
 
                 {/* AI Suggestions */}
-                <Card className="bg-linear-to-br from-cyan-500/20 via-blue-500/20 to-violet-500/20 border-border backdrop-blur-sm">
+                <Card className="bg-muted/40 border-border">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-foreground">
                       <Sparkles className="w-5 h-5 text-cyan-400" />

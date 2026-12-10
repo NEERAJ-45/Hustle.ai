@@ -118,7 +118,7 @@ export default function DashboardLayout({
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-linear-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
                 <span className="text-white font-bold text-sm">H</span>
               </div>
               <span className="text-xl font-bold text-foreground">
@@ -167,7 +167,7 @@ export default function DashboardLayout({
                     className="gap-2 text-muted-foreground hover:text-foreground hover:bg-accent"
                   >
                     <Avatar className="w-8 h-8 border border-border">
-                      <AvatarFallback className="bg-linear-to-br from-blue-500 to-purple-500 text-white text-xs">
+                      <AvatarFallback className="bg-blue-600 text-white text-xs">
                         {avatarFallback}
                       </AvatarFallback>
                     </Avatar>

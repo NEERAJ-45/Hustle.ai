@@ -26,13 +26,11 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-r from-cyan-500/10 via-blue-500/10 to-violet-500/10" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.15),transparent_50%)]" />
         <div className="absolute inset-0 dark:bg-grid-white/[0.02] bg-grid-black/[0.03]" />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
           <div>
             <h1 className="text-4xl font-extrabold mb-2 tracking-tight">
-              <span className="bg-linear-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
+              <span className="text-foreground">
                 Settings
               </span>
             </h1>
@@ -193,7 +191,7 @@ export default function SettingsPage() {
                       />
                     </div>
 
-                    <Button className="bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white border-0">
+                    <Button className="bg-cyan-500 hover:bg-cyan-600 text-white border-0">
                       <Save className="w-4 h-4 mr-2" />
                       Save Changes
                     </Button>
@@ -317,7 +315,7 @@ export default function SettingsPage() {
                       />
                     </div>
 
-                    <Button className="bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white border-0">
+                    <Button className="bg-cyan-500 hover:bg-cyan-600 text-white border-0">
                       <Save className="w-4 h-4 mr-2" />
                       Save Preferences
                     </Button>
@@ -409,7 +407,7 @@ export default function SettingsPage() {
                       </div>
                     </div>
 
-                    <Button className="bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white border-0">
+                    <Button className="bg-cyan-500 hover:bg-cyan-600 text-white border-0">
                       <Save className="w-4 h-4 mr-2" />
                       Save Preferences
                     </Button>
@@ -461,7 +459,7 @@ export default function SettingsPage() {
                       />
                     </div>
 
-                    <Button className="bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white border-0">
+                    <Button className="bg-cyan-500 hover:bg-cyan-600 text-white border-0">
                       Update Password
                     </Button>
 
@@ -493,7 +491,7 @@ export default function SettingsPage() {
                       <h3 className="text-lg font-semibold mb-4 text-foreground">
                         Current Plan
                       </h3>
-                      <Card className="bg-linear-to-br from-cyan-500/20 via-blue-500/20 to-violet-500/20 border-border backdrop-blur-sm">
+                      <Card className="bg-muted/40 border-border">
                         <CardHeader>
                           <CardTitle className="text-foreground">
                             Pro Plan
@@ -521,7 +519,7 @@ export default function SettingsPage() {
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
-                              <div className="w-12 h-8 bg-linear-to-r from-cyan-500 to-blue-600 rounded flex items-center justify-center text-white text-xs font-bold">
+                              <div className="w-12 h-8 bg-cyan-600 rounded flex items-center justify-center text-white text-xs font-bold">
                                 VISA
                               </div>
                               <div>

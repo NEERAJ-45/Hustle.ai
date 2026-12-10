@@ -120,7 +120,6 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="relative overflow-hidden">
-        {/* Removed gradient and grid backgrounds */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 relative">
           <Suspense fallback={null}>
             <MotionDiv
@@ -135,7 +134,7 @@ export default function DashboardPage() {
                 </span>
               </div>
               <h1 className="text-4xl font-extrabold tracking-tight">
-                <span className="bg-clip-text text-transparent">
+                <span className="text-foreground">
                   Welcome back, {displayName}!
                 </span>
               </h1>
@@ -302,7 +301,6 @@ export default function DashboardPage() {
           <div className="space-y-6">
             {/* AI Resume Assistant */}
             <Card className="relative overflow-hidden border-border">
-              {/* Removed gradient background */}
               <CardHeader className="relative">
                 <CardTitle className="flex items-center gap-2 text-foreground">
                   <Sparkles className="w-5 h-5 text-cyan-400" />
